@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EH216-S 全方位安全分析：从危害到安全论证 | 飞行汽车技术基础</title>
+<meta name="description" content="针对亿航 EH216-S 的系统安全工程分析：HARA、FMEA、FTA、STPA、冗余架构、SOTIF、信息安全、被动安全、运行安全与 GSN 安全论证。" />
+<style>
+  :root{
+    --ink:#15181d;--ink-soft:#3a4149;--muted:#6d7683;--rule:#dfe3e8;--paper:#fbfaf7;
+    --accent:#5a2f36;--accent-soft:#f7eef0;--warn:#8a5a18;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+    font-size:16.5px;line-height:1.85;-webkit-font-smoothing:antialiased;}
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:100;transition:width .15s linear;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px 96px;}
+  header.cover{padding:72px 0 44px;border-bottom:1px solid var(--rule);}
+  .kicker{font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+  h1{font-size:39px;line-height:1.28;margin:16px 0 10px;letter-spacing:-.01em;font-weight:700;}
+  h1 .en{display:block;font-size:20px;font-weight:400;color:var(--ink-soft);margin-top:10px;font-family:Georgia,serif;}
+  .lede{max-width:840px;color:var(--ink-soft);font-size:17px;margin-top:22px;}
+  .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px;font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;}
+  .meta div{border-top:1px solid var(--rule);padding-top:10px;}
+  .meta dt{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;}
+  .meta dd{margin:4px 0 0;font-size:13.5px;color:var(--ink-soft);}
+  .author{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;font-size:14px;color:var(--ink-soft);font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;}
+  .author b{font-weight:600;color:var(--ink);}
+  .toc{margin:40px 0 8px;background:#fff;border:1px solid var(--rule);padding:26px 28px;}
+  .toc h2{font-size:15px;margin:0 0 16px;}
+  .toc ol{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 28px;margin:0;padding-left:18px;font-size:14px;color:var(--ink-soft);line-height:1.7;}
+  .toc a{color:inherit;text-decoration:none;border-bottom:1px dotted transparent;}
+  .toc a:hover{border-bottom-color:var(--accent);color:var(--accent);}
+  main{margin-top:46px;}
+  section{margin:0 0 64px;scroll-margin-top:24px;}
+  .secnum{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;letter-spacing:.2em;color:var(--accent);}
+  h2{font-size:27px;line-height:1.35;margin:10px 0 4px;font-weight:700;}
+  h2 .en{display:block;font-size:14.5px;font-weight:400;color:var(--muted);margin-top:7px;font-family:Georgia,serif;}
+  h3{font-size:19px;margin:30px 0 10px;font-weight:700;}
+  h3 .en{font-weight:400;font-size:13px;color:var(--muted);margin-left:10px;font-family:Georgia,serif;}
+  p{margin:0 0 14px;text-align:justify;}
+  p .src{font-size:12px;color:var(--muted);vertical-align:super;text-decoration:none;}
+  .note{background:#fff;border-left:3px solid var(--accent);padding:16px 20px;margin:18px 0;font-size:15px;color:var(--ink-soft);}
+  .note b{color:var(--ink);}
+  .grey{background:#f2f4f6;border-left:3px solid var(--muted);padding:14px 18px;font-size:14.5px;color:var(--ink-soft);margin:16px 0;}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin:26px 0;}
+  .stats div{background:#fff;padding:20px 18px;}
+  .stats .n{font-family:Georgia,serif;font-size:30px;line-height:1.1;color:var(--accent);}
+  .stats .u{font-size:12px;color:var(--muted);margin-left:2px;font-family:"Helvetica Neue",Arial,sans-serif;}
+  .stats .l{font-size:12.5px;color:var(--ink-soft);margin-top:8px;}
+  table{width:100%;border-collapse:collapse;margin:20px 0 8px;font-size:14px;background:#fff;}
+  caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--muted);padding:0 0 8px;font-family:"Helvetica Neue",Arial,sans-serif;}
+  th,td{border:1px solid var(--rule);padding:10px 12px;vertical-align:top;line-height:1.6;}
+  thead th{background:#f0f2f4;font-weight:600;text-align:left;font-size:13.5px;}
+  td:first-child,th:first-child{white-space:nowrap;}
+  .tag{display:inline-block;font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;padding:2px 7px;border-radius:2px;white-space:nowrap;}
+  .tag.ok{background:#e7f0e6;color:#2f5a2c;}
+  .tag.mid{background:#f6efdf;color:#7a5512;}
+  .tag.no{background:#f6e6e4;color:#7d2d22;}
+  figure{margin:26px 0;background:#fff;border:1px solid var(--rule);padding:22px 20px 14px;}
+  figure svg{width:100%;height:auto;display:block;}
+  figcaption{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.65;font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;}
+  .steps{list-style:none;padding:0;margin:22px 0;counter-reset:st;}
+  .steps li{counter-increment:st;display:grid;grid-template-columns:38px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--rule);}
+  .steps li::before{content:counter(st,decimal-leading-zero);font-family:Georgia,serif;font-size:13px;color:var(--accent);padding-top:2px;}
+  .refs{font-size:13px;line-height:1.75;color:var(--ink-soft);}
+  ol.refs{padding-left:22px;} .refs li{margin-bottom:9px;word-break:break-all;} .refs a{color:var(--accent);}
+  footer{border-top:1px solid var(--rule);padding-top:22px;margin-top:20px;font-size:12.5px;color:var(--muted);font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .top{position:fixed;right:24px;bottom:24px;width:42px;height:42px;border-radius:50%;border:1px solid var(--rule);background:#fff;color:var(--accent);font-size:16px;cursor:pointer;display:none;z-index:20;}
+  @media (max-width:860px){
+    h1{font-size:29px;}h2{font-size:22px;}body{font-size:16px;}
+    .meta{grid-template-columns:repeat(2,1fr);}.toc ol{grid-template-columns:1fr;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    table{font-size:13px;}th,td{padding:8px 9px;}
+    .tscroll table{min-width:660px;}
+    th:first-child,td:first-child{white-space:nowrap;}
+  }
+
+  .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:20px 0 8px;}
+  .tscroll table{margin:0;}
+  @media print{.progress,.top,.toc{display:none;}body{background:#fff;font-size:11pt;}header.cover{padding-top:0;}figure,table{page-break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="wrap">
+
+<header class="cover">
+  <div class="kicker">飞行汽车技术基础 · 课程作业二 · Case Study 02</div>
+  <h1>EH216-S 的安全分析：四张证之外，还缺什么证据
+    <span class="en">A System Safety Analysis of EH216-S: Hazards, Failures and the Safety Case</span>
+  </h1>
+  <p class="lede">同一个对象，换一把尺子。作业一关心“能不能用”，作业二关心“失败时会怎样、凭什么说已经足够安全”。本文的核心结论是：EH216-S 的安全论证在“合规”维度上完整，在“定量风险”维度上仍以企业自证为主，而真正的缺口集中在共因失效、性能局限与运行边界三处。</p>
+
+  <div class="author">
+    <span>姓名：<b>黄盛轩</b></span>
+    <span>班级：<b>152310</b></span>
+    <span>学号：<b>15231021</b></span>
+    <span>专业方向：工业设计（车身结构）</span>
+    <span>课程：飞行汽车技术基础　指导教师：张玉新</span>
+  </div>
+
+  <dl class="meta">
+    <div><dt>研究对象</dt><dd>亿航 EH216-S（与作业一同一对象）</dd></div>
+    <div><dt>分析框架</dt><dd>系统工程 V 模型 + 安全系统工程八步</dd></div>
+    <div><dt>方法组合</dt><dd>HARA / FMEA / FTA / STPA / TARA / GSN</dd></div>
+    <div><dt>结论强度</dt><dd>合规成立／定量风险待证／运行边界最脆弱</dd></div>
+  </dl>
+</header>
+
+<div class="toc">
+  <h2>文章目录　Contents</h2>
+  <ol>
+    <li><a href="#s01">摘要与结论</a></li>
+    <li><a href="#s02">分析框架与标准映射</a></li>
+    <li><a href="#s03">系统边界与控制回路</a></li>
+    <li><a href="#s04">危害识别与风险分级</a></li>
+    <li><a href="#s05">失效分析：FMEA 与 FTA</a></li>
+    <li><a href="#s06">STPA：不安全控制行为</a></li>
+    <li><a href="#s07">冗余架构与共因失效</a></li>
+    <li><a href="#s08">预期功能安全（SOTIF）</a></li>
+    <li><a href="#s09">信息安全与电磁兼容</a></li>
+    <li><a href="#s10">被动安全与乘员保护</a></li>
+    <li><a href="#s11">运行安全与 GSN 论证</a></li>
+    <li><a href="#s12">与“演示型”产品的对比</a></li>
+    <li><a href="#s13">结论、研究点与参考文献</a></li>
+  </ol>
+</div>
+
+<main>
+
+<!-- 01 -->
+<section id="s01">
+  <div class="secnum">01</div>
+  <h2>摘要与结论<span class="en">Abstract and Findings</span></h2>
+
+  <p>EH216-S 是双座、纯电、无人驾驶的多旋翼航空器，8 轴 8 对共轴双桨、16 套电机、12 组动力电池，最大起飞重量 650 kg，最大航程 30 km，最大航时 25 min，最大飞行高度 200 m（AGL）。<a class="src" href="#r1">[1]</a>这些参数不只是性能，也是安全分析的初始条件：<b>能量裕度小、无机上驾驶员、乘员完全依赖系统</b>，三点共同决定了它的风险结构。</p>
+
+  <div class="stats">
+    <div><span class="n">10⁻⁹</span><div class="l">灾难性失效的目标概率（/飞行小时）</div></div>
+    <div><span class="n">2</span><div class="l">乘员，无驾驶员可干预</div></div>
+    <div><span class="n">25</span><span class="u">min</span><div class="l">航时，复飞与等待余量极薄</div></div>
+    <div><span class="n">200</span><span class="u">m</span><div class="l">离地限高，迫降窗口以秒计</div></div>
+  </div>
+
+  <p><b>结论一：合规链条完整。</b>TC 冻结设计、PC 约束制造一致性、AC 确认单机、OC 约束运行主体，四证覆盖了“设计—生产—单机—运行”四个对象。这在制度层面是完整闭环，也是它区别于绝大多数飞行汽车项目的根本处。<a class="src" href="#r2">[2]</a></p>
+
+  <p><b>结论二：定量风险仍以自证为主。</b>公开材料能证明“有多重冗余”，但证明不了“共因失效被隔离”“切换在多少毫秒内完成”“失效概率达到 10⁻⁹”。安全论证的金字塔，顶部是结论，底部必须是可核查的证据；EH216-S 目前公开的底部证据偏薄。</p>
+
+  <p><b>结论三：最脆弱的环节不在机上，而在运行边界。</b>200 m 限高、25 min 航时、城市场景的地面人群与线缆，使得“非指令下降”与“迫降区选择”成为头号危害；而这两者的可控性很大程度上取决于起降场设计与地面隔离，而非飞控算法。</p>
+
+  <div class="note"><b>一句话回答“它安全吗”：</b>按现有制度它被判定为可安全运行，按可公开核查的证据它尚不足以支撑“风险已被量化”的强结论。二者不矛盾——前者是准入判断，后者是工程判断。</div>
+</section>
+
+<!-- 02 -->
+<section id="s02">
+  <div class="secnum">02</div>
+  <h2>分析框架与标准映射<span class="en">Framework and Standards</span></h2>
+
+  <p>本文采用课程给出的“智能运载工具安全系统工程”八步流程：安全文化与安全管理 → 整机功能与场景定义 → 安全分析方法 → 系统安全架构 → 硬件安全设计 → 软件安全设计 → 机械/化学安全设计 → 安全测试验证 → 运行安全论证。前两步定义问题，中四步产生需求与措施，后两步收集证据并构造论证。</p>
+
+  <figure>
+    <svg viewBox="0 0 880 300" role="img" aria-label="安全开发 V 模型">
+      <g font-family="Helvetica, Arial, 'PingFang SC', sans-serif" font-size="12" fill="#15181d">
+        <line x1="60" y1="120" x2="400" y2="240" stroke="#b9c2cb" stroke-width="1.2"/>
+        <line x1="480" y1="240" x2="820" y2="120" stroke="#b9c2cb" stroke-width="1.2"/>
+        <g>
+          <rect x="40" y="80" width="150" height="36" fill="#fff" stroke="#5a2f36"/>
+          <text x="54" y="103">1 整机功能与场景</text>
+          <rect x="130" y="150" width="150" height="36" fill="#fff" stroke="#5a2f36"/>
+          <text x="146" y="173">3 系统安全架构</text>
+          <rect x="220" y="215" width="150" height="36" fill="#fff" stroke="#5a2f36"/>
+          <text x="236" y="238">4/5/6 组件设计</text>
+        </g>
+        <g>
+          <rect x="690" y="80" width="150" height="36" fill="#fff" stroke="#5a2f36"/>
+          <text x="704" y="103">8 运行安全论证</text>
+          <rect x="600" y="150" width="150" height="36" fill="#fff" stroke="#5a2f36"/>
+          <text x="614" y="173">7 安全测试验证</text>
+          <rect x="510" y="215" width="150" height="36" fill="#fff" stroke="#5a2f36"/>
+          <text x="530" y="238">集成与确认</text>
+        </g>
+        <rect x="330" y="272" width="220" height="24" fill="#f7eef0" stroke="#d8b9bf"/>
+        <text x="342" y="289" font-size="11">2 安全分析方法贯穿全程</text>
+        <text x="40" y="50" font-size="11" fill="#6d7683">需求分解 ↓</text>
+        <text x="740" y="50" font-size="11" fill="#6d7683">↑ 证据回填</text>
+      </g>
+    </svg>
+    <figcaption>图 1　安全开发 V 模型。左侧每一步都产生安全需求，右侧每一步都必须回填可核查的证据；缺少右侧，左侧只是意图。</figcaption>
+  </figure>
+
+  <p>标准映射要避免“拿汽车标准套飞机”。正确做法是<b>分层引用</b>：系统与流程层用 SAE ARP4754A／4761 与 ISO/IEC/IEEE 15288；电子硬件与软件分别用 DO-254／DO-178C；汽车侧的 ISO 26262、ISO 21448、ISO/SAE 21434 只在“三电与智能驾驶”这类同源子系统上作为方法借用；运行与持续适航回到 CCAR 体系与专用条件。<sup><a href="#r3" style="color:var(--muted)">[3]</a></sup></p>
+
+  <table>
+    <caption>表 1　标准—对象—用途映射</caption>
+    <thead><tr><th>标准族</th><th>作用对象</th><th>在本文中的用途</th></tr></thead>
+    <tbody>
+      <tr><td>CCAR-21 / 专用条件</td><td>型号设计、生产、单机适航</td><td>合规基线；参数与审定基础</td></tr>
+      <tr><td>SAE ARP4754A / 4761</td><td>整机与系统开发、安全评估</td><td>FHA、PSSA、SSA、CCA 的流程骨架</td></tr>
+      <tr><td>DO-178C / DO-254</td><td>机载软件 / 复杂电子硬件</td><td>软件保证等级与验证充分性</td></tr>
+      <tr><td>ISO 26262</td><td>汽车 E/E 功能安全</td><td>借鉴 ASIL 分解与安全机制（不作等效）</td></tr>
+      <tr><td>ISO 21448 (SOTIF)</td><td>预期功能安全</td><td>性能局限与合理误用的识别</td></tr>
+      <tr><td>ISO/SAE 21434</td><td>信息安全工程</td><td>TARA、攻击面与缓解措施</td></tr>
+      <tr><td>DO-160 / EMC 系列</td><td>机载设备环境适应性</td><td>电磁、温度、振动、雷电间接效应</td></tr>
+    </tbody>
+  </table>
+
+  <p>这里必须写清一条方法论限制：<b>航空安全不使用 ASIL 等级</b>。它用“失效概率目标 + 严重度分类”来表达，例如灾难性 ≤10⁻⁹／飞行小时、危险级 ≤10⁻⁷、重大 ≤10⁻⁵。把 HARA 算出的 ASIL B 直接写成“满足 10⁻⁹”，是把两套语言混用；本文只在方法层面借用，不做数值换算。</p>
+</section>
+
+<!-- 03 -->
+<section id="s03">
+  <div class="secnum">03</div>
+  <h2>系统边界与控制回路<span class="en">System Boundary and Control Loop</span></h2>
+
+  <p>EH216-S 没有机上驾驶员，但“人”并没有消失，而是移到了地面。按 STPA 的视角，系统应建模为<b>地面站（控制器）— 链路 — 航空器（被控过程）— 运行环境</b>四元回路，乘客则是一个无法发出有效控制指令、却直接承受后果的“被动元素”。</p>
+
+  <figure>
+    <svg viewBox="0 0 880 380" role="img" aria-label="STPA 控制回路">
+      <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#5a2f36"/></marker></defs>
+      <g font-family="Helvetica, Arial, 'PingFang SC', sans-serif" font-size="12" fill="#15181d">
+        <rect x="40" y="60" width="200" height="90" fill="#fff" stroke="#5a2f36" stroke-width="1.5"/>
+        <text x="56" y="86" font-weight="bold">地面控制站 / 远程指挥</text>
+        <text x="56" y="108">航线、起降、接管、集群调度</text>
+        <text x="56" y="130" font-size="11" fill="#6d7683">控制动作：起飞、爬升、航向、</text>
+        <text x="56" y="146" font-size="11" fill="#6d7683">速度、下降、迫降、断桨</text>
+
+        <rect x="340" y="60" width="200" height="90" fill="#f7eef0" stroke="#5a2f36"/>
+        <text x="356" y="86" font-weight="bold">飞控 / 自动驾驶</text>
+        <text x="356" y="108">三套以上飞控、投票机制</text>
+        <text x="356" y="130" font-size="11" fill="#6d7683">内环：姿态、转速分配</text>
+        <text x="356" y="146" font-size="11" fill="#6d7683">外环：航迹、高度保持</text>
+
+        <rect x="640" y="60" width="200" height="90" fill="#fff" stroke="#5a2f36"/>
+        <text x="656" y="86" font-weight="bold">航空器（被控过程）</text>
+        <text x="656" y="108">16 电机 / 8 对旋翼</text>
+        <text x="656" y="130">12 组电池 / 配电</text>
+        <text x="656" y="146">结构、起落架、乘员约束</text>
+
+        <rect x="340" y="250" width="200" height="80" fill="#fff8ec" stroke="#e2cfa8"/>
+        <text x="356" y="276" font-weight="bold">运行环境</text>
+        <text x="356" y="298">风、雨、能见度、鸟、线缆</text>
+        <text x="356" y="318">人群、建筑、GNSS 多径</text>
+
+        <rect x="40" y="250" width="200" height="80" fill="#f2f4f6" stroke="#b9c2cb"/>
+        <text x="56" y="276" font-weight="bold">乘客（被动元素）</text>
+        <text x="56" y="298">无操纵能力；仅能报告不适</text>
+        <text x="56" y="318">约束系统与舱门是唯一保护</text>
+
+        <line x1="240" y1="90" x2="340" y2="90" stroke="#5a2f36" stroke-width="1.6" marker-end="url(#a2)"/>
+        <text x="252" y="82" font-size="10" fill="#6d7683">指令</text>
+        <line x1="340" y1="120" x2="240" y2="120" stroke="#5a2f36" stroke-width="1.2" marker-end="url(#a2)"/>
+        <text x="252" y="136" font-size="10" fill="#6d7683">状态/告警</text>
+        <line x1="540" y1="90" x2="640" y2="90" stroke="#5a2f36" stroke-width="1.6" marker-end="url(#a2)"/>
+        <text x="556" y="82" font-size="10" fill="#6d7683">指令</text>
+        <line x1="640" y1="120" x2="540" y2="120" stroke="#5a2f36" stroke-width="1.2" marker-end="url(#a2)"/>
+        <text x="556" y="136" font-size="10" fill="#6d7683">遥测</text>
+        <line x1="440" y1="150" x2="440" y2="250" stroke="#8a5a18" stroke-width="1.4" marker-end="url(#a2)"/>
+        <text x="448" y="205" font-size="10" fill="#8a5a18">扰动 / 感知</text>
+        <line x1="640" y1="150" x2="540" y2="250" stroke="#8a5a18" stroke-width="1.2" stroke-dasharray="4 3"/>
+      </g>
+    </svg>
+    <figcaption>图 2　基于 STPA 的控制回路重构。链路被并入“指令/反馈”通道；乘客一侧没有控制动作，只有后果，这在危害分析中会显著抬高严重度。</figcaption>
+  </figure>
+
+  <p>这个建模带来两个直接推论。第一，<b>链路是一条独立的安全关键路径</b>：链路丢失时，航空器必须能自主进入预定的失效安全状态，而不是等待指令。第二，<b>“人”的失效模式变了</b>：不再是驾驶员疲劳或误操作，而是地面指挥员的态势感知丧失、告警疲劳、以及在多机调度下的注意力分配失误。</p>
+</section>
+
+<!-- 04 -->
+<section id="s04">
+  <div class="secnum">04</div>
+  <h2>危害识别与风险分级<span class="en">Hazard Identification and Risk Classification</span></h2>
+
+  <p>危害不是故障。故障是部件不工作，危害是“人受到伤害的可能状态”。对载人航空器，最有效的危害描述方式是<b>“在某运行阶段 + 某功能失效 + 导致某后果”</b>。下表按飞行阶段逐条展开，并给出严重度、暴露度与可控性判断。</p>
+
+  <table>
+    <caption>表 2　EH216-S 危害清单与风险分级（HARA 节选）</caption>
+    <thead><tr><th>编号</th><th>危害描述</th><th>阶段</th><th>严重度</th><th>暴露</th><th>可控性</th><th>等级</th></tr></thead>
+    <tbody>
+      <tr><td>H-01</td><td>非指令上升/俯仰失控，超出包线后坠地</td><td>爬升、巡航</td><td>灾难性</td><td>中</td><td>低（无人在机）</td><td><span class="tag no">高</span></td></tr>
+      <tr><td>H-02</td><td>动力/能源失效导致无法维持高度，迫降撞击</td><td>全程</td><td>灾难性</td><td>中</td><td>中</td><td><span class="tag no">高</span></td></tr>
+      <tr><td>H-03</td><td>电池热失控，起火或释放有毒气体</td><td>地面、爬升</td><td>灾难性</td><td>低</td><td>低</td><td><span class="tag no">高</span></td></tr>
+      <tr><td>H-04</td><td>旋翼/桨叶失效或脱落，击中地面人员</td><td>起降、低空</td><td>严重</td><td>高</td><td>中</td><td><span class="tag mid">中高</span></td></tr>
+      <tr><td>H-05</td><td>C2 链路丢失，航空器进入未知状态</td><td>全程</td><td>严重</td><td>中</td><td>中</td><td><span class="tag mid">中高</span></td></tr>
+      <tr><td>H-06</td><td>GNSS 欺骗/干扰导致航迹偏移</td><td>巡航、进近</td><td>严重</td><td>中</td><td>中</td><td><span class="tag mid">中</span></td></tr>
+      <tr><td>H-07</td><td>乘员未系约束，在颠簸或迫降中二次伤害</td><td>全程</td><td>严重</td><td>低</td><td>高（可设计）</td><td><span class="tag mid">中</span></td></tr>
+      <tr><td>H-08</td><td>地面人员/车辆侵入起降区，与旋翼或机身相撞</td><td>起降</td><td>严重</td><td>高</td><td>高（可管理）</td><td><span class="tag mid">中</span></td></tr>
+      <tr><td>H-09</td><td>舱门/舱盖飞行中开启或脱落</td><td>全程</td><td>严重</td><td>低</td><td>中</td><td><span class="tag mid">中</span></td></tr>
+      <tr><td>H-10</td><td>软件升级错误导致控制律异常</td><td>维护后</td><td>灾难性</td><td>低</td><td>中</td><td><span class="tag mid">中高</span></td></tr>
+    </tbody>
+  </table>
+
+  <p>分级方法说明：严重度按“灾难性／危险／重大／轻微”四档，暴露度与可控性各三档，合成高／中高／中／低四级。<b>这套分级只用于排序，不用于合规判定</b>；合规判定仍以专用条件的符合性方法为准。排序的价值在于分配工程资源：H-01、H-02、H-03 应当吃掉大部分设计预算。</p>
+
+  <p>值得注意的是 H-04 与 H-08：它们的严重度不是最高，但因为暴露在起降阶段且直接面对人群，实际是<b>最容易被公众感知的风险</b>。公众对“掉下来”的恐惧，往往由这类低空、高频、可见的危害塑造，而非由概率塑造。安全沟通若只讲“10⁻⁹”，讲不动这部分焦虑。</p>
+</section>
+
+<!-- 05 -->
+<section id="s05">
+  <div class="secnum">05</div>
+  <h2>失效分析：FMEA 与 FTA<span class="en">Failure Analysis</span></h2>
+
+  <h3>5.1 FMEA 节选<span class="en">Failure Mode and Effects</span></h3>
+  <p>FMEA 的用途是把“部件怎么坏”翻译成“系统会怎样”。对多旋翼，最重要的三个失效族是<b>动力单元、能源单元、控制单元</b>；对无人驾驶系统，还要加一族：<b>感知与链路</b>。</p>
+
+  <table>
+    <caption>表 3　关键子系统 FMEA（节选，S/O/D 为定性判断）</caption>
+    <thead><tr><th>部件/功能</th><th>失效模式</th><th>局部影响</th><th>系统影响</th><th>现有措施</th><th>探测手段</th></tr></thead>
+    <tbody>
+      <tr><td>无刷电机</td><td>绕组短路、轴承卡滞</td><td>单桨推力下降</td><td>姿态配平饱和、偏航</td><td>冗余电机、降级控制律</td><td>电流/转速监测</td></tr>
+      <tr><td>螺旋桨</td><td>桨叶裂纹、螺栓松脱</td><td>振动突增、推力失衡</td><td>局部失稳，严重时抛桨</td><td>定期检查、扭矩标记</td><td>振动频谱、目视</td></tr>
+      <tr><td>动力电池组</td><td>内短路、热失控</td><td>单体电压骤降</td><td>整组失效、起火</td><td>分组隔离、BMS 保护</td><td>温度/电压/气体传感</td></tr>
+      <tr><td>飞控计算机</td><td>死机、输出漂移</td><td>单通道失效</td><td>切换失败即失控</td><td>多套冗余 + 投票</td><td>心跳、交叉比对</td></tr>
+      <tr><td>IMU/GNSS</td><td>漂移、欺骗、多径</td><td>定位误差</td><td>航迹偏移、误入障碍</td><td>多源融合、地理围栏</td><td>一致性检查</td></tr>
+      <tr><td>C2 链路</td><td>中断、劫持</td><td>失去地面指令</td><td>进入失效安全或悬停</td><td>双链路、加密密钥</td><td>链路质量监测</td></tr>
+      <tr><td>起落架</td><td>未放下、结构损伤</td><td>着陆冲击</td><td>机身与乘员受载</td><td>着陆前检查、缓冲设计</td><td>位置传感</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 FTA：以“非指令失控坠地”为顶事件<span class="en">Fault Tree</span></h3>
+  <p>顶事件选 H-01，因为它同时覆盖最严重的后果与最多的致因路径。树的结构不求穷尽，只求把“或门太多、与门太少”这一常见缺陷暴露出来：如果所有分支都是“或”，说明设计上没有任何独立屏障。</p>
+
+  <figure>
+    <svg viewBox="0 0 900 430" role="img" aria-label="FTA 故障树">
+      <g font-family="Helvetica, Arial, 'PingFang SC', sans-serif" font-size="11.5" fill="#15181d">
+        <rect x="330" y="20" width="240" height="44" fill="#f7eef0" stroke="#5a2f36" stroke-width="1.5"/>
+        <text x="344" y="40" font-weight="bold">顶事件：非指令失控坠地</text>
+        <text x="344" y="57" font-size="10.5" fill="#6d7683">Top Event（灾难性）</text>
+
+        <path d="M450 64 L450 88" stroke="#5a2f36" stroke-width="1.4"/>
+        <path d="M450 88 L450 96" stroke="#5a2f36" stroke-width="1.4"/>
+        <path d="M330 96 L570 96 L450 122 Z" fill="#fff" stroke="#5a2f36" stroke-width="1.4"/>
+        <text x="443" y="115" font-size="10" fill="#5a2f36">OR</text>
+
+        <g>
+          <path d="M450 122 L450 140" stroke="#9aa4ae"/>
+          <path d="M160 140 L740 140" stroke="#9aa4ae"/>
+          <path d="M160 140 L160 158" stroke="#9aa4ae"/>
+          <path d="M350 140 L350 158" stroke="#9aa4ae"/>
+          <path d="M550 140 L550 158" stroke="#9aa4ae"/>
+          <path d="M740 140 L740 158" stroke="#9aa4ae"/>
+
+          <rect x="60" y="158" width="200" height="52" fill="#fff" stroke="#b9c2cb"/>
+          <text x="72" y="178">飞控输出错误/不同步</text>
+          <text x="72" y="196" font-size="10" fill="#6d7683">三通道未有效隔离</text>
+
+          <rect x="250" y="158" width="200" height="52" fill="#fff" stroke="#b9c2cb"/>
+          <text x="262" y="178">动力不对称失效</text>
+          <text x="262" y="196" font-size="10" fill="#6d7683">多桨同时降级</text>
+
+          <rect x="450" y="158" width="200" height="52" fill="#fff" stroke="#b9c2cb"/>
+          <text x="462" y="178">结构与桨叶失效</text>
+          <text x="462" y="196" font-size="10" fill="#6d7683">疲劳、松脱、外物</text>
+
+          <rect x="640" y="158" width="200" height="52" fill="#fff" stroke="#b9c2cb"/>
+          <text x="652" y="178">导航/链路异常</text>
+          <text x="652" y="196" font-size="10" fill="#6d7683">欺骗、漂移、中断</text>
+        </g>
+
+        <g font-size="10" fill="#3a4149">
+          <rect x="60" y="250" width="200" height="34" fill="#f4f6f8" stroke="#dfe3e8"/><text x="70" y="271">共因：同一供电/时钟</text>
+          <rect x="60" y="292" width="200" height="34" fill="#f4f6f8" stroke="#dfe3e8"/><text x="70" y="313">传感器同源、软件同版</text>
+          <rect x="250" y="250" width="200" height="34" fill="#f4f6f8" stroke="#dfe3e8"/><text x="260" y="271">电池组热失控蔓延</text>
+          <rect x="250" y="292" width="200" height="34" fill="#f4f6f8" stroke="#dfe3e8"/><text x="260" y="313">电机控制器批量缺陷</text>
+          <rect x="450" y="250" width="200" height="34" fill="#f4f6f8" stroke="#dfe3e8"/><text x="460" y="271">复合材料疲劳/冲击损伤</text>
+          <rect x="450" y="292" width="200" height="34" fill="#f4f6f8" stroke="#dfe3e8"/><text x="460" y="313">桨叶鸟击/线缆切割</text>
+          <rect x="640" y="250" width="200" height="34" fill="#f4f6f8" stroke="#dfe3e8"/><text x="650" y="271">GNSS 欺骗/压制干扰</text>
+          <rect x="640" y="292" width="200" height="34" fill="#f4f6f8" stroke="#dfe3e8"/><text x="650" y="313">链路劫持/地面站故障</text>
+        </g>
+        <g stroke="#c9d1d9">
+          <line x1="160" y1="210" x2="160" y2="250"/><line x1="160" y1="284" x2="160" y2="292"/>
+          <line x1="350" y1="210" x2="350" y2="250"/><line x1="350" y1="284" x2="350" y2="292"/>
+          <line x1="550" y1="210" x2="550" y2="250"/><line x1="550" y1="284" x2="550" y2="292"/>
+          <line x1="740" y1="210" x2="740" y2="250"/><line x1="740" y1="284" x2="740" y2="292"/>
+        </g>
+        <text x="60" y="356" font-size="10.5" fill="#6d7683">注：每个中间事件下的基本事件之间为“或”关系；真正需要论证的是各分支之间是否独立（与门），否则冗余只是纸面冗余。</text>
+      </g>
+    </svg>
+    <figcaption>图 3　非指令失控坠地的故障树。画树的目的不是算概率，而是检验“独立屏障”是否存在：四条分支若共享电源、时钟或软件版本，则整棵树会退化为一个巨大的或门。</figcaption>
+  </figure>
+
+  <p>若要用这棵树做定量，必须给每个基本事件一个可核查的失效率，并做<b>共因分析（CCA）</b>。公开资料不足以支撑这一计算，因此本文只做定性结论：在四条分支中，第三条（结构与桨叶）与第四条（导航/链路）的独立性最容易保证，第一条（飞控）的独立性最难证明，因为它天然共享供电、时钟与软件基线。</p>
+</section>
+
+<!-- 06 -->
+<section id="s06">
+  <div class="secnum">06</div>
+  <h2>STPA：不安全控制行为<span class="en">STPA and Unsafe Control Actions</span></h2>
+
+  <p>FTA 回答“什么坏了会导致事故”，STPA 回答“控制给错了会怎样”。对无人驾驶载人航空器，后者更关键：系统可能什么部件都没坏，只是<b>在不该下降的时候下降了</b>。</p>
+
+  <table>
+    <caption>表 4　不安全控制行为（UCA）识别</caption>
+    <thead><tr><th>控制动作</th><th>未提供</th><th>提供不当</th><th>时机错误</th><th>持续时间错误</th></tr></thead>
+    <tbody>
+      <tr><td>起飞/离地</td><td>—</td><td>场地未净空即起飞</td><td>风速超限仍起飞</td><td>—</td></tr>
+      <tr><td>高度保持</td><td>高度持续下沉</td><td>过度爬升进入禁飞高度</td><td>进近阶段未及时下降</td><td>长时间悬停耗尽电量</td></tr>
+      <tr><td>航向/航迹</td><td>偏出预定航线</td><td>切入障碍物一侧</td><td>转弯过晚</td><td>持续偏航未修正</td></tr>
+      <tr><td>速度控制</td><td>速度衰减至失速边界</td><td>超速导致结构载荷超限</td><td>接地前未减速</td><td>—</td></tr>
+      <tr><td>迫降/应急着陆</td><td>故障后未触发迫降</td><td>在人群上方迫降</td><td>迫降过晚、高度不足</td><td>迫降过程中断</td></tr>
+      <tr><td>动力降级/断桨</td><td>未隔离故障电机</td><td>误隔离健康电机</td><td>隔离过晚导致姿态发散</td><td>—</td></tr>
+      <tr><td>舱门/约束</td><td>未确认约束即起飞</td><td>飞行中解锁</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <p>这张表最有价值的一格是“迫降/应急着陆”这一行的第二列：<b>在人群上方迫降</b>。它不是算法缺陷，而是<b>决策缺少地理信息</b>——系统必须知道“哪里可以牺牲机体、哪里不能”。这意味着安全设计不能只在飞控里做，还必须把起降场周边的“可迫降区地图”作为机载数据的一部分。这一条在任何公开材料中都未见披露，属于典型的“未论证但高影响”缺口。</p>
+
+  <p>第二有价值的是“高度保持”的第四列：长时间悬停耗尽电量。EH216-S 航时仅 25 min，悬停等待（例如等待起降位释放、等待气象窗口）会迅速吃掉裕度。若调度系统按“先到先等”安排，而没有电量阈值强约束，就会形成系统性风险，而非偶发风险。</p>
+</section>
+
+<!-- 07 -->
+<section id="s07">
+  <div class="secnum">07</div>
+  <h2>冗余架构与共因失效<span class="en">Redundancy and Common Cause</span></h2>
+
+  <p>冗余的价值等于<b>独立性 × 可切换性 × 可探测性</b>。三者任一为零，冗余就归零。企业披露的“飞控多套备份、投票机制、动力多重备份、双链路”属于第一项的声明，缺少后两项的定量支撑。</p>
+
+  <table>
+    <caption>表 5　典型冗余架构与适用性</caption>
+    <thead><tr><th>架构</th><th>容错能力</th><th>适用位置</th><th>主要弱点</th></tr></thead>
+    <tbody>
+      <tr><td>1oo1</td><td>无冗余</td><td>非安全相关附件</td><td>单点失效即功能丧失</td></tr>
+      <tr><td>1oo2</td><td>单故障安全</td><td>迫降触发、火警探测</td><td>误触发率高，需表决</td></tr>
+      <tr><td>2oo2</td><td>单故障可运行</td><td>需高可用而非高安全的通道</td><td>共因失效直接穿透</td></tr>
+      <tr><td>2oo3</td><td>单故障可运行且可检测</td><td>三余度飞控</td><td>表决器自身是单点</td></tr>
+      <tr><td>异构三余度</td><td>抗共因较强</td><td>飞控、关键传感</td><td>成本高、维护复杂</td></tr>
+    </tbody>
+  </table>
+
+  <p>对 EH216-S，最需要追问的共因清单是：<b>三套飞控是否共用同一电源与时钟</b>；<b>多套 IMU 是否同型号同批次</b>；<b>12 组电池是否共享同一热失控传播路径</b>；<b>双链路是否共用同一运营商或同一频段</b>；<b>地面站与航空器是否共用同一软件基线</b>。这五问中任何一问回答“是共享”，对应冗余的实际等级就要下调一档。</p>
+
+  <div class="note"><b>工程判断：</b>共轴双桨本身提供了“单桨失效仍有推力”的气动冗余，这属于<b>物理层冗余</b>，比软件投票更可靠；而飞控投票属于<b>逻辑层冗余</b>，其有效性高度依赖传感器独立性与表决器设计。二者不可互相替代，也不可相加计入同一份“冗余数量”。</div>
+</section>
+
+<!-- 08 -->
+<section id="s08">
+  <div class="secnum">08</div>
+  <h2>预期功能安全（SOTIF）<span class="en">Safety of the Intended Functionality</span></h2>
+
+  <p>SOTIF 处理的是“没有故障但不安全”：传感器性能不足、算法在长尾场景下的局限、以及使用者的合理误用。对载人无人驾驶航空器，SOTIF 的风险面比功能安全更宽，因为<b>没有飞行员作为最后的性能补丁</b>。</p>
+
+  <table>
+    <caption>表 6　SOTIF 触发场景与缓解方向</caption>
+    <thead><tr><th>类别</th><th>具体触发</th><th>后果</th><th>缓解方向</th></tr></thead>
+    <tbody>
+      <tr><td>感知局限</td><td>低能见度、逆光、雨滴在镜头/雷达罩上</td><td>障碍物漏检</td><td>多传感器冗余、气象阈值硬限制</td></tr>
+      <tr><td>感知局限</td><td>细线缆、玻璃幕墙、水面反射</td><td>误判为可通行空域</td><td>航线预先勘测、地理围栏</td></tr>
+      <tr><td>定位局限</td><td>城市峡谷多径、GNSS 欺骗</td><td>航迹偏移</td><td>视觉/惯导融合、欺骗检测</td></tr>
+      <tr><td>控制局限</td><td>强阵风下姿态配平饱和</td><td>姿态发散</td><td>包线保护、风限告警、自动返航</td></tr>
+      <tr><td>能源局限</td><td>低温容量衰减、电池老化</td><td>航时不足</td><td>健康状态估计、动态裕度</td></tr>
+      <tr><td>人因误用</td><td>乘客解开约束、站立、触碰舱门</td><td>重心变化/舱门风险</td><td>约束联锁、起飞前确认、舱内提示</td></tr>
+      <tr><td>人因误用</td><td>地面指挥员在告警疲劳下忽略提示</td><td>延误处置</td><td>告警分级、双人复核、自动化建议</td></tr>
+      <tr><td>运行误用</td><td>超风速、超载、超航线运行</td><td>性能边界被突破</td><td>运行限制写入系统、不可旁路</td></tr>
+    </tbody>
+  </table>
+
+  <p>SOTIF 的验证难点在于<b>“未知的不安全场景”无法枚举</b>。可行路径是“场景库 + 边界测试 + 运行数据回流”三件套：先用 ODD 定义可运行边界，再用仿真与试飞覆盖边界附近，最后用运营数据发现新长尾。EH216-S 已进入运营，理论上具备数据回流条件，但公开材料未展示这套闭环。</p>
+
+  <p>另一个容易被忽略的 SOTIF 项是<b>乘客行为</b>。双座舱内没有乘务员，乘客可能因紧张而解开约束、伸手、拍摄时碰撞操纵面（若有）。这类风险不能靠“告知”解决，必须靠<b>物理联锁</b>：约束未锁止则不允许起飞，这属于设计需求，而非服务流程。</p>
+</section>
+
+<!-- 09 -->
+<section id="s09">
+  <div class="secnum">09</div>
+  <h2>信息安全与电磁兼容<span class="en">Cybersecurity and EMC</span></h2>
+
+  <p>无人驾驶把“控制权”变成了数据。攻击面因此从机械扩展到<b>链路、地面站、供应链与维护设备</b>。企业披露的“每架独立密钥、加密通信、双重链路”属于基础项，但不足以覆盖完整威胁模型。</p>
+
+  <table>
+    <caption>表 7　威胁—影响—缓解（TARA 节选）</caption>
+    <thead><tr><th>资产/接口</th><th>威胁</th><th>影响</th><th>缓解措施</th></tr></thead>
+    <tbody>
+      <tr><td>C2 链路</td><td>劫持、重放、降级攻击</td><td>非指令控制</td><td>双向认证、序列号、密钥轮换</td></tr>
+      <tr><td>GNSS 接收</td><td>欺骗、压制干扰</td><td>航迹偏移、误入禁区</td><td>多源融合、欺骗检测、惯导兜底</td></tr>
+      <tr><td>地面控制站</td><td>恶意软件、 insider 误操作</td><td>批量失控</td><td>最小权限、审计、离线签名</td></tr>
+      <tr><td>维护接口</td><td>未授权固件刷写</td><td>控制律被替换</td><td>安全启动、签名固件、物理锁</td></tr>
+      <tr><td>供应链</td><td>元器件后门/ counterfeit</td><td>隐蔽失效</td><td>来源审查、来料检测</td></tr>
+      <tr><td>乘客数据</td><td>身份与行程泄露</td><td>隐私与合规风险</td><td>最小化采集、加密存储</td></tr>
+    </tbody>
+  </table>
+
+  <p>电磁兼容是另一条独立线索。多旋翼的 16 套电机与逆变器本身就是强干扰源，而飞控、GNSS、链路接收机是敏感设备，二者装在同一机体上，<b>“自己干扰自己”是真实风险</b>。适航体系用 DO-160 系列约束机载设备的环境与 EMC 特性，但机体级的天线布局、线束屏蔽与接地设计，仍要靠整机 EMC 测试来验证。公开材料未见整机 EMC 报告，属于证据缺口。</p>
+
+  <p>信息安全还有一条“非技术”路径：<b>软件更新</b>。若更新包签名机制不严，一次维护即可改变控制律，其后果等价于 H-10。因此“更新管理”必须被当作安全关键流程，而不是 IT 流程。</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <div class="secnum">10</div>
+  <h2>被动安全与乘员保护<span class="en">Passive Safety and Occupant Protection</span></h2>
+
+  <p>飞行汽车的被动安全与汽车完全不同：没有长前脸吸能区，没有安全带预紧的成熟供应链，坠撞方向可能是垂直的。EH216-S 的 650 kg 机体、复合材料舱体、双座布局，决定了它必须回答四个问题。</p>
+
+  <ul class="steps">
+    <li><b>坠撞可生存性。</b>垂直速度下的能量吸收由起落架、座椅与舱体共同承担。航空体系通常要求规定坠撞条件下保持乘员生存空间与约束有效，具体条款依审定基础而定；公开材料未给出坠撞试验数据。</li>
+    <li><b>约束系统。</b>双座、无乘务员，约束必须“默认正确”：插锁到位才允许起飞，属联锁需求。</li>
+    <li><b>火与烟。</b>12 组锂电池集中于机体，热失控传播是主要威胁。需要分区隔离、泄压定向、烟气路径设计与舱内可呼吸性保障；疏散时间极短，因为舱体小、离地后可迫降窗口只有秒级。</li>
+    <li><b>应急撤离。</b>舱门在正常与侧翻姿态下都必须可从内外开启；水面上迫降还需考虑浮力与快速离舱。</li>
+  </ul>
+
+  <p>被动安全在多旋翼上有一个特殊约束：<b>不能用“车体吸能”思路</b>。复合材料舱体的吸能效率低于金属，且破坏模式是脆性断裂；因此更现实的做法是“限制坠撞速度”（靠动力与迫降策略）＋“控制坠撞姿态”（靠姿态控制）＋“局部吸能结构”（起落架与座椅）。三者中，前两项属于主动安全，第三项才是传统意义的被动安全。</p>
+
+  <div class="grey"><b>一点车身结构视角的补充：</b>若把飞行汽车舱体视为“短前悬、多向受载”的结构，其设计难点在于<b>开口（舱门、舱盖）对扭转刚度的削弱</b>与<b>电池舱与乘员舱的物理隔离</b>。这与地面车身的车门开口补强逻辑同源，但载荷方向从纵向碰撞扩展到垂直坠撞与旋翼振动，属于同源不同解。</div>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <div class="secnum">11</div>
+  <h2>运行安全与 GSN 论证<span class="en">Operational Safety and the Safety Case</span></h2>
+
+  <p>安全论证（Safety Case）的结构化表达用 GSN：顶层目标（Goal）—策略（Strategy）—子目标（Sub-goal）—证据（Solution）。它的作用是让审查者一眼看出“哪条结论有证据、哪条只是声称”。</p>
+
+  <figure>
+    <svg viewBox="0 0 900 470" role="img" aria-label="GSN 安全论证结构">
+      <g font-family="Helvetica, Arial, 'PingFang SC', sans-serif" font-size="11.5" fill="#15181d">
+        <rect x="250" y="16" width="400" height="58" fill="#f7eef0" stroke="#5a2f36" stroke-width="1.5"/>
+        <text x="266" y="38" font-weight="bold">G1 在批准的观光运行中，乘客与地面第三方风险可接受</text>
+        <text x="266" y="58" font-size="10.5" fill="#6d7683">Goal</text>
+
+        <rect x="250" y="98" width="400" height="46" fill="#fff" stroke="#b9c2cb"/>
+        <text x="266" y="118">S1 论证按“设计合规—制造一致—运行受控—应急可生存”四线展开</text>
+        <text x="266" y="136" font-size="10.5" fill="#6d7683">Strategy</text>
+
+        <g>
+          <rect x="24" y="192" width="196" height="72" fill="#fff" stroke="#5a2f36"/>
+          <text x="36" y="214" font-weight="bold">G2 设计符合审定基础</text>
+          <text x="36" y="234" font-size="10.5" fill="#6d7683">结构、飞控、动力、链路</text>
+          <text x="36" y="250" font-size="10.5" fill="#6d7683">对应专用条件逐条符合</text>
+
+          <rect x="240" y="192" width="196" height="72" fill="#fff" stroke="#5a2f36"/>
+          <text x="252" y="214" font-weight="bold">G3 制造与单机状态一致</text>
+          <text x="252" y="234" font-size="10.5" fill="#6d7683">PC 质量体系</text>
+          <text x="252" y="250" font-size="10.5" fill="#6d7683">AC 逐架符合性</text>
+
+          <rect x="456" y="192" width="196" height="72" fill="#fff" stroke="#5a2f36"/>
+          <text x="468" y="214" font-weight="bold">G4 运行风险受控</text>
+          <text x="468" y="234" font-size="10.5" fill="#6d7683">OC + SMS、场地隔离</text>
+          <text x="468" y="250" font-size="10.5" fill="#6d7683">气象阈值、人员资质</text>
+
+          <rect x="672" y="192" width="196" height="72" fill="#fff" stroke="#5a2f36"/>
+          <text x="684" y="214" font-weight="bold">G5 应急可生存</text>
+          <text x="684" y="234" font-size="10.5" fill="#6d7683">迫降区选择、约束联锁</text>
+          <text x="684" y="250" font-size="10.5" fill="#6d7683">坠撞与火烟控制</text>
+        </g>
+
+        <g font-size="10" fill="#3a4149">
+          <rect x="24" y="320" width="196" height="46" fill="#f4f6f8" stroke="#dfe3e8"/>
+          <text x="34" y="339">E1 TC 证书与专用条件</text><text x="34" y="356">E2 符合性验证报告（未公开）</text>
+          <rect x="240" y="320" width="196" height="46" fill="#f4f6f8" stroke="#dfe3e8"/>
+          <text x="250" y="339">E3 PC 证书与质量体系</text><text x="250" y="356">E4 单机 AC 记录</text>
+          <rect x="456" y="320" width="196" height="46" fill="#f4f6f8" stroke="#dfe3e8"/>
+          <text x="466" y="339">E5 OC 与运行手册</text><text x="466" y="356">E6 事件/可用率统计（缺）</text>
+          <rect x="672" y="320" width="196" height="46" fill="#f4f6f8" stroke="#dfe3e8"/>
+          <text x="682" y="339">E7 坠撞试验（未公开）</text><text x="682" y="356">E8 迫降演练记录（未公开）</text>
+        </g>
+        <g stroke="#c9d1d9">
+          <line x1="450" y1="74" x2="450" y2="98"/>
+          <line x1="450" y1="144" x2="450" y2="168"/><line x1="122" y1="168" x2="770" y2="168"/>
+          <line x1="122" y1="168" x2="122" y2="192"/><line x1="338" y1="168" x2="338" y2="192"/>
+          <line x1="554" y1="168" x2="554" y2="192"/><line x1="770" y1="168" x2="770" y2="192"/>
+          <line x1="122" y1="264" x2="122" y2="320"/><line x1="338" y1="264" x2="338" y2="320"/>
+          <line x1="554" y1="264" x2="554" y2="320"/><line x1="770" y1="264" x2="770" y2="320"/>
+        </g>
+        <text x="24" y="400" font-size="10.5" fill="#8a5a18">弱项：G5 的两项证据（E7、E8）与 G4 的运营统计（E6）在公开层面缺失；G2 的符合性报告未公开，无法独立复核。</text>
+        <text x="24" y="422" font-size="10.5" fill="#8a5a18">因此整棵树的“强度”由 G2、G3 支撑，而非由最关键的经验证据支撑——这是典型的“合规强、经验弱”结构。</text>
+      </g>
+    </svg>
+    <figcaption>图 4　GSN 安全论证结构。每一片“证据叶”都标注了公开可得性；缺失的叶子决定了论证的真实强度，而不是它的形状。</figcaption>
+  </figure>
+
+  <p>运行阶段的具体控制项，按重要度排序：<b>场地隔离</b>（地面人员与旋翼保持安全距离，起降区物理封闭）、<b>气象阈值</b>（风速、能见度、降水、雷暴的硬性取消条件）、<b>电量与航线裕度</b>（不允许“刚好够”的任务）、<b>远程指挥员负荷</b>（一人同时监控几架）、<b>应急响应</b>（迫降后的救援到达时间）。这五项里，前两项可靠管理实现，后三项依赖系统设计。</p>
+</section>
+
+<!-- 12 -->
+<section id="s12">
+  <div class="secnum">12</div>
+  <h2>与“演示型”产品的对比<span class="en">Compared with Demonstration-Only Concepts</span></h2>
+
+  <p>课程参考案例研究的是 Tesla 第二代 Roadster 的“冷气推力器跳越”，其结论是演示可行、运输不可行，且处于双重监管空白。把 EH216-S 放在同一坐标系里，会看到一个清晰的分野。</p>
+
+  <table>
+    <caption>表 8　安全论证成熟度对比</caption>
+    <thead><tr><th>维度</th><th>EH216-S</th><th>演示型飞行汽车（以 Roadster 冷气推力器为例）</th></tr></thead>
+    <tbody>
+      <tr><td>监管身份</td><td>已取证载人航空器</td><td>原型车功能演示，无航空审定路径</td></tr>
+      <tr><td>安全目标</td><td>10⁻⁹ 量级灾难性失效</td><td>无公开安全目标</td></tr>
+      <tr><td>失效分析</td><td>体系内需 FHA/PSSA/SSA，但未公开</td><td>无公开危害分析</td></tr>
+      <tr><td>应急能力</td><td>自主迫降 + 地面接管</td><td>依赖试验场隔离与人员管控</td></tr>
+      <tr><td>可核查证据</td><td>证书可查，技术报告不可查</td><td>视频与新闻稿</td></tr>
+      <tr><td>结论</td><td>“合规可运行，定量待证”</td><td>“演示可复现，工程未起步”</td></tr>
+    </tbody>
+  </table>
+
+  <p>这个对比的意义在于：<b>取证不等于安全已被证明，但无证一定意味着安全未被审查</b>。前者的问题是“证据公开不足”，后者的问题是“证据不存在”。在课程作业的评分语境里，把两者混为一谈会同时低估前者、高估后者。</p>
+</section>
+
+<!-- 13 -->
+<section id="s13">
+  <div class="secnum">13</div>
+  <h2>结论、研究点与参考文献<span class="en">Conclusions, Research Points, References</span></h2>
+
+  <p><b>结论。</b>EH216-S 的安全架构在制度层面完整、在工程层面可辩护、在证据层面不充分。它的强项是“合规闭环 + 物理冗余 + 无人在机的低复杂度运行”；弱项是“共因失效未披露、性能边界未量化、应急与坠撞证据缺失”。若要给它一个准确的评价，应是<b>“已通过准入审查的早期商用载人飞行器”</b>，而非“已证明安全的飞行汽车”。</p>
+
+  <p><b>可继续深入的研究点</b>（对应课件列出的五个方向）：</p>
+  <p>① <b>主被动碰撞安全</b>：垂直坠撞下的复合材料舱体吸能与乘员约束耦合，可做有限元 + 假人仿真；② <b>电气安全与功能安全</b>：12 组电池的热失控传播抑制与分组隔离拓扑；③ <b>预期功能安全</b>：城市峡谷 GNSS 多径下的航迹完整性监测；④ <b>信息安全与电磁兼容</b>：机体级自干扰（16 逆变器对 GNSS 接收）的耦合建模；⑤ <b>安全与风险评估</b>：把“可迫降区地图”纳入 STPA 的控制动作约束，形成运行层安全需求。</p>
+
+  <p>其中第 ⑤ 项最具工程价值，因为它把一个被普遍忽略的事实说清楚：<b>无人驾驶载人航空器的安全，一半在机上，一半在地面</b>。仅优化飞控，无法解决“在人群上方迫降”这一决策困境。</p>
+
+  <ol class="refs">
+    <li id="r1">中国民用航空局. 亿航 EH216-S 型无人驾驶航空器系统专用条件[Z]. 2022-02. <a href="http://www.caac.gov.cn/XXGK/XXGK/BZGF/ZYTJHHM/202202/P020220222611863596239.pdf" target="_blank" rel="noopener">caac.gov.cn（PDF）</a></li>
+    <li id="r2">亿航智能. EH216-S 适航取证时间线[EB/OL]. <a href="https://www.ehang.com/cn/ehang216s/airworthiness" target="_blank" rel="noopener">ehang.com</a></li>
+    <li id="r3">SAE International. ARP4754A: Guidelines for Development of Civil Aircraft and Systems[S]. 2010；ARP4761: Guidelines and Methods for Conducting the Safety Assessment Process on Civil Airborne Systems and Equipment[S]. 1996.</li>
+    <li id="r4">RTCA. DO-178C: Software Considerations in Airborne Systems and Equipment Certification[S]. 2011；DO-254: Design Assurance Guidance for Airborne Electronic Hardware[S]. 2000.</li>
+    <li id="r5">ISO. ISO 26262:2018 Road vehicles — Functional safety[S]；ISO 21448:2022 Safety of the intended functionality[S]；ISO/SAE 21434:2021 Cybersecurity engineering[S].</li>
+    <li id="r6">RTCA. DO-160G: Environmental Conditions and Test Procedures for Airborne Equipment[S]. 2010.</li>
+    <li id="r7">PAN G, ALOUINI M-S. Flying Car Transportation System: Advances, Techniques, and Challenges[J]. IEEE Access, 2021, 9: 24586-24603.</li>
+    <li id="r8">LEVESON N G. Engineering a Safer World: Systems Thinking Applied to Safety[M]. MIT Press, 2011.（STPA 方法源）</li>
+    <li id="r9">中国汽车工程学会. 飞行汽车发展报告 2.0：迈向空地一体交通新时代[R]. 2026.</li>
+    <li id="r10">张玉新. 飞行汽车技术基础：第四章、第五章[Z]. 吉林大学, 2026.</li>
+    <li id="r11">中国民用航空局中南地区管理局. 中南局颁发全国首张载人无人机的生产许可证[EB/OL]. 2024-04-16. <a href="http://www.caac.gov.cn/local/ZNGLJ/ZN_DQYW/202404/t20240416_223537.html" target="_blank" rel="noopener">caac.gov.cn</a></li>
+  </ol>
+
+  <div class="grey" style="margin-top:26px;">
+    <b>方法与 AI 使用记录：</b>本文的危害清单、FTA 与 GSN 结构由本人依据课程框架搭建，AI 工具用于资料核对、表格整理与文字润色。所有涉及 EH216-S 的参数与取证节点均回链至民航局文件与企业公开披露；文中标注“未公开”“缺口”的部分，均为公开检索未果，不代表企业未做，仅代表本文无法核查。
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>飞行汽车技术基础 · 课程作业二 · 2026</span>
+  <span>黄盛轩　152310　15231021　吉林大学</span>
+</footer>
+</div>
+
+<button class="top" id="top" title="回到顶部">↑</button>
+<script>
+  const prog = document.getElementById('prog');
+  const topBtn = document.getElementById('top');
+
+  document.querySelectorAll('table').forEach(function(t){
+    var w=document.createElement('div'); w.className='tscroll';
+    t.parentNode.insertBefore(w,t); w.appendChild(t);
+  });
+  function onScroll(){
+    const h = document.documentElement;
+    const sc = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    prog.style.width = (sc*100).toFixed(2) + '%';
+    topBtn.style.display = h.scrollTop > 600 ? 'block' : 'none';
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  topBtn.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+  onScroll();
+</script>
+</body>
+</html>
